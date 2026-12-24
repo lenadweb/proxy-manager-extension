@@ -27,7 +27,7 @@ AUTENTICAÇÃO E EXCEÇÕES
 Autenticação automática com usuário e senha para HTTP e HTTPS. O Chrome não permite autenticação SOCKS: para SOCKS4 e SOCKS5, autorize seu IP no provedor. Cole host:port, host:port:user:pass, user:pass@host:port ou uma URL completa para preencher o formulário. Exclua localhost, a intranet ou domínios com regras como *.example.com e <local>.
 
 VERIFICAÇÃO DA CONEXÃO
-Teste antes de salvar e veja o IP de saída, país e latência. Ao salvar, a extensão verifica o proxy se necessário; você pode salvar mesmo se o teste falhar. Mensagens claras explicam erros de credenciais, servidor, túnel ou tempo esgotado. A conexão ativa é verificada ao ativar, após reiniciar o navegador ou o processo em segundo plano, a cada minuto, após certos erros e sob demanda. As verificações usam Cloudflare, Amazon AWS, ipinfo.io e ipify.
+Teste antes de salvar e veja o IP de saída, país e latência. Mensagens claras explicam erros de credenciais, servidor, túnel ou tempo esgotado. A conexão ativa é verificada ao ativar, após reiniciar o navegador ou o processo em segundo plano, a cada minuto, após certos erros e sob demanda. As verificações usam Cloudflare, Amazon AWS, ipinfo.io e ipify.
 
 PRIVACIDADE E CONTROLE
 Código aberto. Sem conta, cadastro, anúncios, análise de uso ou rastreamento. Proxies e senhas ficam no armazenamento local do navegador e não são enviados ao desenvolvedor. As credenciais são enviadas apenas ao proxy correspondente quando ele solicita autenticação. O Chrome permite que uma única extensão controle o proxy; em caso de conflito, você escolhe qual extensão concorrente desativar.

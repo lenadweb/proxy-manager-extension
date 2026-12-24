@@ -20,9 +20,6 @@
   "status_controlled_other": {
     "message": "Another extension controls the proxy"
   },
-  "status_controlled_other_hint": {
-    "message": "Resolve the conflict below, or disable the other proxy extension in chrome://extensions."
-  },
   "status_not_controllable": {
     "message": "Proxy settings are locked"
   },
@@ -30,10 +27,7 @@
     "message": "They are managed by your administrator or system policy"
   },
   "auth_failed": {
-    "message": "The proxy rejected the username or password"
-  },
-  "dismiss": {
-    "message": "Dismiss"
+    "message": "Wrong username or password"
   },
   "proxies": {
     "message": "Proxies"
@@ -123,19 +117,13 @@
     "message": "Invalid host"
   },
   "error_invalid_port": {
-    "message": "Use 1\u201365535"
+    "message": "Use 1–65535"
   },
   "test": {
     "message": "Test"
   },
   "testing": {
-    "message": "Testing\u2026"
-  },
-  "checking": {
-    "message": "Checking\u2026"
-  },
-  "save_anyway": {
-    "message": "Save anyway"
+    "message": "Testing…"
   },
   "test_passed": {
     "message": "Proxy works"
@@ -159,7 +147,7 @@
     "message": "The proxy returned an error."
   },
   "error_settings_locked": {
-    "message": "Proxy settings are controlled by another extension or a policy, so the proxy can\u2019t be tested."
+    "message": "Proxy settings are controlled by another extension or a policy, so the proxy can’t be tested."
   },
   "connection_section": {
     "message": "Connection"
@@ -212,15 +200,6 @@
   "connection_off": {
     "message": "Proxy off"
   },
-  "connection_verified": {
-    "message": "Connection verified"
-  },
-  "connection_unverified": {
-    "message": "Connection is not verified"
-  },
-  "recheck": {
-    "message": "Check again"
-  },
   "resolve_conflict": {
     "message": "Resolve extension conflict"
   },
@@ -242,18 +221,6 @@
       }
     }
   },
-  "error_apply_failed": {
-    "message": "Chrome could not apply or restore the proxy settings. Try again."
-  },
-  "error_verification_failed": {
-    "message": "No check service could be reached through the configured proxy. The connection is not verified; it will be checked again automatically."
-  },
-  "error_no_probe_route": {
-    "message": "The bypass rules send all check services directly. Adjust the rules to verify this connection."
-  },
-  "error_test_busy": {
-    "message": "Another proxy check is running. Try again when it finishes."
-  },
   "error_test_cancelled": {
     "message": "The proxy settings changed during the check. Test again."
   },
@@ -262,5 +229,14 @@
   },
   "connection_conflict": {
     "message": "Proxy control is unavailable"
+  },
+  "connection_on": {
+    "message": "Connected"
+  },
+  "connection_connecting": {
+    "message": "Connecting…"
+  },
+  "connection_retrying": {
+    "message": "No connection, retrying…"
   }
 }

@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { ArrowRight, CircleAlert, CircleCheck } from 'lucide-react';
+import { CircleAlert, CircleCheck } from 'lucide-react';
 import { t } from 'src/shared/i18n';
 import {
     FailedProxyTest,
@@ -12,7 +12,6 @@ import CountryFlag from 'src/popup/components/ProxyIcon/CountryFlag';
 
 type Props = {
     result: ProxyTestResult;
-    onSaveAnyway: () => void;
     canSuggestCountry: (countryCode: string) => boolean;
     onUseCountry: (countryCode: string) => void;
 };
@@ -61,10 +60,7 @@ const PassedTest: FC<{
     );
 };
 
-const FailedTest: FC<{
-    result: FailedProxyTest;
-    onSaveAnyway: () => void;
-}> = ({ result, onSaveAnyway }) => {
+const FailedTest: FC<{ result: FailedProxyTest }> = ({ result }) => {
     const { message, detail } = describeTestFailure(result);
 
     return (
@@ -85,25 +81,12 @@ const FailedTest: FC<{
                         {detail}
                     </p>
                 )}
-                <button
-                    type="button"
-                    onClick={onSaveAnyway}
-                    className={`${linkClass} mt-2`}
-                >
-                    {t('save_anyway')}
-                    <ArrowRight aria-hidden className="size-3.5" />
-                </button>
             </div>
         </div>
     );
 };
 
-const TestResult: FC<Props> = ({
-    result,
-    onSaveAnyway,
-    canSuggestCountry,
-    onUseCountry,
-}) =>
+const TestResult: FC<Props> = ({ result, canSuggestCountry, onUseCountry }) =>
     result.status === ProxyTestStatus.Passed ? (
         <PassedTest
             result={result}
@@ -111,7 +94,7 @@ const TestResult: FC<Props> = ({
             onUseCountry={onUseCountry}
         />
     ) : (
-        <FailedTest result={result} onSaveAnyway={onSaveAnyway} />
+        <FailedTest result={result} />
     );
 
 export default TestResult;

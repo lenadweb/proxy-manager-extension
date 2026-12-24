@@ -2,6 +2,8 @@ import { FC, useState } from 'react';
 import cn from 'classnames';
 import { Lock, Pencil, Trash2 } from 'lucide-react';
 import { formatAddress, hasCredentials } from 'src/shared/proxy';
+import { ConnectionStatus } from 'src/shared/connection';
+import { CONNECTION_LABELS } from 'src/shared/connectionLabels';
 import { ProxyProfile } from 'src/shared/types';
 import { t } from 'src/shared/i18n';
 import IconButton, { IconButtonTone } from 'src/popup/components/IconButton';
@@ -13,22 +15,30 @@ import DeleteConfirmation from './DeleteConfirmation';
 
 type Props = {
     proxy: ProxyProfile;
-    isConnected: boolean;
+    status: ConnectionStatus;
     isSelected: boolean;
     onToggle: () => void;
     onEdit: () => void;
     onDelete: () => void;
 };
 
+// These replace the address until the connection works again.
+const VISIBLE_STATUSES = [
+    ConnectionStatus.Connecting,
+    ConnectionStatus.Unreachable,
+    ConnectionStatus.AuthFailed,
+];
+
 const ProxyCard: FC<Props> = ({
     proxy,
-    isConnected,
+    status,
     isSelected,
     onToggle,
     onEdit,
     onDelete,
 }) => {
     const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+    const isConnected = status === ConnectionStatus.Connected;
     const toggleLabel = t(isSelected ? 'disconnect' : 'connect');
 
     if (isConfirmingDelete) {
@@ -72,8 +82,12 @@ const ProxyCard: FC<Props> = ({
                         </span>
                     </span>
                     <span className="mt-0.5 flex items-center gap-1.5 text-[12px] leading-snug text-black-400 tabular-nums">
-                        <ConnectionDot isConnected={isConnected} />
-                        <span className="truncate">{formatAddress(proxy)}</span>
+                        <ConnectionDot status={status} />
+                        <span role="status" className="truncate">
+                            {VISIBLE_STATUSES.includes(status)
+                                ? t(CONNECTION_LABELS[status])
+                                : formatAddress(proxy)}
+                        </span>
                         {hasCredentials(proxy) && (
                             <Tooltip label={t('with_auth')}>
                                 <Lock aria-hidden className="size-3" />

@@ -9,7 +9,6 @@ export const DEFAULT_STATE: ProxyState = {
     proxies: [],
     activeId: null,
     isEnabled: false,
-    lastError: null,
 };
 
 const STATE_KEYS = Object.keys(DEFAULT_STATE) as StateKey[];

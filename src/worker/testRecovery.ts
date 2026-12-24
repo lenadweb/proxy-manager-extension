@@ -1,6 +1,3 @@
-import { getRoutingFingerprint } from 'src/shared/connection';
-import { getAppliedProxy } from 'src/shared/proxy';
-import { loadState } from 'src/shared/storage';
 import { ProxyControl } from 'src/shared/types';
 
 const RECOVERY_KEY = 'proxyTestRecovery';
@@ -42,9 +39,4 @@ export const recoverInterruptedTest = async (): Promise<void> => {
         await chrome.proxy.settings.clear({ scope: 'regular' });
     }
     await forgetTest();
-};
-
-export const desiredRouting = async (): Promise<string> => {
-    const proxy = getAppliedProxy(await loadState());
-    return proxy ? `${proxy.id}:${await getRoutingFingerprint(proxy)}` : 'off';
 };

@@ -38,5 +38,3 @@ export const deleteProxy = (state: ProxyState, id: string): Promise<void> => {
         isEnabled: false,
     });
 };
-
-export const dismissError = (): Promise<void> => saveState({ lastError: null });

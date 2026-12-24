@@ -27,7 +27,7 @@ UWIERZYTELNIANIE I WYJĄTKI
 Automatyczne logowanie nazwą użytkownika i hasłem dla HTTP i HTTPS. Chrome nie obsługuje uwierzytelniania SOCKS: dla SOCKS4 i SOCKS5 autoryzuj swój adres IP u dostawcy. Wklej host:port, host:port:user:pass, user:pass@host:port lub pełny URL, aby wypełnić formularz. Pomijaj proxy dla localhost, intranetu i domen za pomocą *.example.com i <local>.
 
 SPRAWDZANIE POŁĄCZENIA
-Testuj proxy przed zapisem i sprawdzaj wyjściowy adres IP, kraj i opóźnienie. Zapis uruchamia test w razie potrzeby; możesz zapisać mimo niepowodzenia. Czytelne komunikaty wyjaśniają błędy logowania, serwera, tunelu i limitu czasu. Aktywne połączenie jest sprawdzane przy włączeniu, po ponownym uruchomieniu przeglądarki lub procesu w tle, co minutę, po niektórych błędach i na żądanie. Testy korzystają z Cloudflare, Amazon AWS, ipinfo.io i ipify.
+Testuj proxy przed zapisem i sprawdzaj wyjściowy adres IP, kraj i opóźnienie. Czytelne komunikaty wyjaśniają błędy logowania, serwera, tunelu i limitu czasu. Aktywne połączenie jest sprawdzane przy włączeniu, po ponownym uruchomieniu przeglądarki lub procesu w tle, co minutę, po niektórych błędach i na żądanie. Testy korzystają z Cloudflare, Amazon AWS, ipinfo.io i ipify.
 
 PRYWATNOŚĆ I KONTROLA
 Otwarty kod. Bez konta, rejestracji, reklam, analityki i śledzenia. Proxy i hasła są przechowywane lokalnie w przeglądarce i nie trafiają do twórcy. Dane logowania są wysyłane tylko do właściwego proxy, gdy poprosi o uwierzytelnienie. Chrome pozwala tylko jednemu rozszerzeniu sterować proxy; przy konflikcie wybierasz, które konkurencyjne rozszerzenie wyłączyć.

@@ -7,10 +7,10 @@ compact popup.
 - Authentication for HTTP(S) proxies
 - Per-proxy bypass list
 - Optional icon or country flag for every proxy
-- Verified connection status with exit IP and latency, checked on activation and every minute
-- Isolated candidate tests via Cloudflare, AWS, ipinfo and ipify where the current route can be preserved
+- Quiet background checks with automatic retries; no pop-up errors for network hiccups
+- Optional test of a proxy (exit IP, country, latency) via Cloudflare, AWS, ipinfo and ipify
 - Paste `user:pass@host:port`, `host:port:user:pass` or a full URL to fill the form
-- Readable proxy errors, automatic rechecks and recovery after worker/browser restarts
+- Recovery after sleep, network changes and worker/browser restarts
 - Conflict resolution with individually selected proxy extensions (optional management permission)
 
 _Manifest V3 · React 19 · TypeScript · Tailwind CSS_
@@ -106,15 +106,15 @@ Set `CHROME_PATH` if Chrome is not installed in the default location.
 | `storage`                                            | Keep profiles and observed connection state                               |
 | `alarms`                                             | Recheck the active connection every minute                                |
 | `management` (optional)                              | List proxy-capable extensions and disable only a user-selected competitor |
-| `webRequest`, `webRequestAuthProvider`, `<all_urls>` | Answer proxy authentication challenges                                    |
+| `webRequest`, `webRequestAuthProvider`, `<all_urls>` | Answer proxy authentication, notice proxy failures and page loads         |
 
 ## Structure
 
-| Path         | Role                                                         |
-| ------------ | ------------------------------------------------------------ |
-| `src/popup`  | Popup UI: proxy list, status and the add/edit form           |
-| `src/worker` | Applies the active proxy, answers auth, reports proxy errors |
-| `src/shared` | Types, storage, parsing and validation used by both          |
+| Path         | Role                                                       |
+| ------------ | ---------------------------------------------------------- |
+| `src/popup`  | Popup UI: proxy list, status and the add/edit form         |
+| `src/worker` | Applies the active proxy, answers auth, checks and retries |
+| `src/shared` | Types, storage, parsing and validation used by both        |
 
 The popup saves profiles to `chrome.storage.local` and sends diagnostic/control
 commands to the service worker. The worker serializes proxy-setting writes,
@@ -124,9 +124,19 @@ verifies connectivity and publishes observed state to `chrome.storage.session`.
 
 The power switch records the requested mode. A connected indicator requires
 verified ownership of Chrome's actual proxy settings and a successful network
-check through a non-bypassed endpoint. Stale results expire in the popup after
-90 seconds. Failed checks keep the requested proxy configured and retry every
-minute; the extension does not silently switch to DIRECT.
+check through a non-bypassed endpoint, or an HTTPS page loaded through the proxy.
+Stale results expire in the popup after 150 seconds.
+
+Failures are handled in the background: retries after 2, 5, 10 and 20 seconds,
+then every minute, and at once when the network comes back. A working connection
+is shown as lost only after four failed checks in a row. Errors in ordinary
+traffic only start a check; they never change the status themselves. Failed
+checks keep the requested proxy configured; the extension does not silently
+switch to DIRECT.
+
+The proxy card shows the state in place of the address (connecting, retrying or
+wrong password). The only notice is a control conflict while the proxy is on,
+because retries cannot fix it. Saving a proxy never waits for a check.
 
 Temporary candidate tests use a mandatory PAC and persist a recovery journal
 before changing settings. Unsupported external system/WPAD/PAC routes are not

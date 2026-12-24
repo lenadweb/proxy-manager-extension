@@ -7,13 +7,24 @@ import {
 } from 'src/shared/actionIcons';
 import { ProxyProfile } from 'src/shared/types';
 import { ConnectionStatus } from 'src/shared/connection';
+import { CONNECTION_LABELS } from 'src/shared/connectionLabels';
+import { t } from 'src/shared/i18n';
 
 const DEFAULT_ICON_PATHS: Record<ActionIconSize, string> = {
     16: 'icons/16.png',
     32: 'icons/32.png',
 };
-const BADGE_TEXT_ON = 'ON';
+const BADGE_TEXTS: Record<ConnectionStatus, string> = {
+    [ConnectionStatus.Disconnected]: '',
+    [ConnectionStatus.Connecting]: '…',
+    [ConnectionStatus.Connected]: 'ON',
+    [ConnectionStatus.Unreachable]: '…',
+    // Only problems that need the user get an alert badge.
+    [ConnectionStatus.AuthFailed]: '!',
+    [ConnectionStatus.Conflict]: '!',
+};
 const BADGE_BACKGROUND = '#2563EB';
+const BADGE_ALERT_BACKGROUND = '#DC2626';
 const BADGE_TEXT_COLOR = '#FFFFFF';
 
 const decodeImage = async (
@@ -53,7 +64,7 @@ const findRenderedIcon = async (
 
 const setBadge = async (text: string): Promise<void> => {
     await chrome.action.setBadgeBackgroundColor({
-        color: text === '!' ? '#DC2626' : BADGE_BACKGROUND,
+        color: text === '!' ? BADGE_ALERT_BACKGROUND : BADGE_BACKGROUND,
     });
     await chrome.action.setBadgeTextColor({ color: BADGE_TEXT_COLOR });
     await chrome.action.setBadgeText({ text });
@@ -61,18 +72,13 @@ const setBadge = async (text: string): Promise<void> => {
 
 export const updateActionIcon = async (
     proxy: ProxyProfile | null,
-    status = ConnectionStatus.Disconnected
+    connectionStatus: ConnectionStatus
 ): Promise<void> => {
-    const connected = proxy !== null && status === ConnectionStatus.Connected;
-    const badge = connected
-        ? BADGE_TEXT_ON
-        : status === ConnectionStatus.Connecting
-          ? '…'
-          : status === ConnectionStatus.Error ||
-              status === ConnectionStatus.Conflict
-            ? '!'
-            : '';
-    await chrome.action.setTitle({ title: `Proxy Manager: ${status}` });
+    const status = proxy ? connectionStatus : ConnectionStatus.Disconnected;
+    const badge = BADGE_TEXTS[status];
+    await chrome.action.setTitle({
+        title: `${t('proxy_manager')}: ${t(CONNECTION_LABELS[status])}`,
+    });
     const rendered = await findRenderedIcon(proxy);
 
     if (rendered) {

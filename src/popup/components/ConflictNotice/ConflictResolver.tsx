@@ -6,7 +6,7 @@ import {
     takeProxyControl,
 } from 'src/shared/proxyExtensions';
 
-const ProxyConflict: FC = () => {
+const ConflictResolver: FC = () => {
     const [result, setResult] = useState<ExtensionResult | null>(null);
     const [busy, setBusy] = useState(false);
     const run = async (task: Promise<ExtensionResult>) => {
@@ -60,4 +60,4 @@ const ProxyConflict: FC = () => {
         </div>
     );
 };
-export default ProxyConflict;
+export default ConflictResolver;

@@ -1,11 +1,12 @@
 import { getConnectionSignature } from './proxy';
-import { ProxyControl, ProxyProfile } from './types';
+import { ProxyProfile } from './types';
 
 export enum ConnectionStatus {
     Disconnected = 'disconnected',
     Connecting = 'connecting',
     Connected = 'connected',
-    Error = 'error',
+    Unreachable = 'unreachable',
+    AuthFailed = 'auth_failed',
     Conflict = 'conflict',
 }
 
@@ -13,24 +14,19 @@ export type ConnectionState = {
     status: ConnectionStatus;
     proxyId: string | null;
     fingerprint: string | null;
-    control: ProxyControl | null;
     checkedAt: number | null;
-    ip: string | null;
-    latencyMs: number | null;
-    error: string | null;
+    failures: number;
 };
 
 export const CONNECTION_KEY = 'connection';
-export const CONNECTION_MAX_AGE_MS = 90_000;
+// Covers a missed one-minute alarm plus a full round of silent retries.
+export const CONNECTION_MAX_AGE_MS = 150_000;
 export const EMPTY_CONNECTION: ConnectionState = {
     status: ConnectionStatus.Disconnected,
     proxyId: null,
     fingerprint: null,
-    control: null,
     checkedAt: null,
-    ip: null,
-    latencyMs: null,
-    error: null,
+    failures: 0,
 };
 
 export const getRoutingSignature = (proxy: ProxyProfile | null): string =>

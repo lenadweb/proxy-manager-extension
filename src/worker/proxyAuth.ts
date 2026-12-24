@@ -1,14 +1,15 @@
 import {
     getAppliedProxy,
     hasCredentials,
-    matchesProxyConfig,
     normalizeProxyHost,
 } from 'src/shared/proxy';
-import { loadState, saveState } from 'src/shared/storage';
-import { ProxyControl, ProxyErrorCode, ProxyProfile } from 'src/shared/types';
-import { markConnectionError } from './connectionState';
-import { getTestSession, recordTestAuthRejected } from './testSession';
-import { TEST_HOSTS } from './testEndpoints';
+import { isProxyLocked } from 'src/shared/proxyControl';
+import { loadState } from 'src/shared/storage';
+import { ProxyControl, ProxyProfile } from 'src/shared/types';
+import { recordProbeAuthRejected } from './probe';
+import { isProbeUrl } from './testEndpoints';
+import { getTestSession } from './testSession';
+import { recheckAfterFailure } from './traffic';
 
 type AuthDetails = chrome.webRequest.OnAuthRequiredDetails;
 type AuthResponse = chrome.webRequest.BlockingResponse;
@@ -28,25 +29,22 @@ const findChallengedProxy = async (
     details: AuthDetails
 ): Promise<ProxyProfile | null> => {
     const settings = await chrome.proxy.settings.get({ incognito: false });
-    if (settings.levelOfControl !== ProxyControl.ControlledByThisExtension)
-        return null;
+    if (isProxyLocked(settings.levelOfControl as ProxyControl)) return null;
+    const state = await loadState();
     const session = getTestSession();
-    const host = new URL(details.url).hostname;
-    if (session && TEST_HOSTS.includes(host)) {
-        return hasCredentials(session.proxy) &&
-            isChallengeFrom(session.proxy, details)
+    const expected =
+        session && isProbeUrl(details.url)
             ? session.proxy
-            : null;
-    }
-    const applied = getAppliedProxy(await loadState());
-    if (
-        !applied ||
-        !hasCredentials(applied) ||
-        !isChallengeFrom(applied, details)
-    )
-        return null;
-    if (!session && !matchesProxyConfig(settings.value, applied)) return null;
-    return applied;
+            : getAppliedProxy(state);
+    if (expected && isChallengeFrom(expected, details))
+        return hasCredentials(expected) ? expected : null;
+    // Requests started before a switch are still challenged by the previous
+    // proxy. Answering with its own saved login avoids a browser prompt.
+    return (
+        state.proxies.find(
+            (proxy) => hasCredentials(proxy) && isChallengeFrom(proxy, details)
+        ) ?? null
+    );
 };
 
 export const resolveCredentials = async (
@@ -58,12 +56,8 @@ export const resolveCredentials = async (
     const key = `${normalizeProxyHost(proxy.host)}:${proxy.port}`;
     const sent = attempts.get(details.requestId) ?? new Set<string>();
     if (sent.has(key)) {
-        if (getTestSession()?.proxy === proxy) {
-            recordTestAuthRejected();
-        } else {
-            await saveState({ lastError: ProxyErrorCode.AuthFailed });
-            await markConnectionError(ProxyErrorCode.AuthFailed);
-        }
+        if (isProbeUrl(details.url)) recordProbeAuthRejected();
+        else recheckAfterFailure().catch(console.error);
         return { cancel: true };
     }
     // Never evict a live rejection and thereby permit another auth loop.

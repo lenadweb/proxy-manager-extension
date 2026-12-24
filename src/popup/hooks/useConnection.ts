@@ -10,6 +10,7 @@ import {
     loadConnection,
 } from 'src/shared/connection';
 import { getAppliedProxy } from 'src/shared/proxy';
+import { isProxyLocked } from 'src/shared/proxyControl';
 import { MessageType } from 'src/shared/proxyTest';
 import { ProxyControl, ProxyState } from 'src/shared/types';
 
@@ -57,9 +58,6 @@ export const useConnection = (
         };
         chrome.storage.onChanged.addListener(listener);
         sync().catch(console.error);
-        chrome.runtime
-            .sendMessage({ type: MessageType.CheckConnection })
-            .catch(console.error);
         // Expire a stale green state even when the worker/alarms cannot run.
         const interval = setInterval(() => sync().catch(console.error), 5_000);
         return () => {
@@ -70,13 +68,19 @@ export const useConnection = (
         // signature covers all routing fields without resubscribing on every storage update.
     }, [signature]);
 
+    // The worker notices profile changes itself; this only covers opening.
+    useEffect(() => {
+        chrome.runtime
+            .sendMessage({ type: MessageType.CheckConnection })
+            .catch(console.error);
+    }, []);
+
     if (!proxy) return EMPTY_CONNECTION;
     if (control !== ProxyControl.ControlledByThisExtension) {
         return {
             ...EMPTY_CONNECTION,
             status:
-                control === ProxyControl.ControlledByOtherExtensions ||
-                control === ProxyControl.NotControllable
+                control && isProxyLocked(control)
                     ? ConnectionStatus.Conflict
                     : ConnectionStatus.Connecting,
         };
@@ -84,11 +88,12 @@ export const useConnection = (
     if (snapshot.signature !== signature)
         return { ...EMPTY_CONNECTION, status: ConnectionStatus.Connecting };
     const connection = snapshot.connection;
-    if (
+    const isStale =
         connection.status === ConnectionStatus.Connected &&
-        !isConnectionFresh(connection)
-    ) {
-        return { ...connection, status: ConnectionStatus.Connecting };
-    }
-    return connection;
+        !isConnectionFresh(connection);
+    // Chrome has just given control back; the worker is about to re-check.
+    const isConflictOver = connection.status === ConnectionStatus.Conflict;
+    return isStale || isConflictOver
+        ? { ...connection, status: ConnectionStatus.Connecting }
+        : connection;
 };

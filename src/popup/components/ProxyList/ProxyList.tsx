@@ -9,7 +9,7 @@ import ProxyCard from './ProxyCard';
 
 type Props = {
     state: ProxyState;
-    connection?: ConnectionState;
+    connection: ConnectionState;
     onAdd: () => void;
     onToggle: (proxy: ProxyProfile) => void;
     onEdit: (proxy: ProxyProfile) => void;
@@ -50,10 +50,10 @@ const ProxyList: FC<Props> = ({
                             key={proxy.id}
                             proxy={proxy}
                             isSelected={isProxySelected(state, proxy.id)}
-                            isConnected={
-                                isProxySelected(state, proxy.id) &&
-                                connection?.status ===
-                                    ConnectionStatus.Connected
+                            status={
+                                isProxySelected(state, proxy.id)
+                                    ? connection.status
+                                    : ConnectionStatus.Disconnected
                             }
                             onToggle={() => onToggle(proxy)}
                             onEdit={() => onEdit(proxy)}

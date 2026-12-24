@@ -5,14 +5,6 @@ export enum ProxyScheme {
     Socks5 = 'socks5',
 }
 
-export enum ProxyErrorCode {
-    AuthFailed = 'AUTH_FAILED',
-    SettingsLocked = 'SETTINGS_LOCKED',
-    ApplyFailed = 'APPLY_FAILED',
-    VerificationFailed = 'VERIFICATION_FAILED',
-    NoProbeRoute = 'NO_PROBE_ROUTE',
-}
-
 export enum ProxyControl {
     NotControllable = 'not_controllable',
     ControlledByOtherExtensions = 'controlled_by_other_extensions',
@@ -58,5 +50,4 @@ export type ProxyState = {
     proxies: ProxyProfile[];
     activeId: string | null;
     isEnabled: boolean;
-    lastError: string | null;
 };

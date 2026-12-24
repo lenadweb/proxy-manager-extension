@@ -4,7 +4,7 @@ Answers for the Privacy practices tab of the Chrome Web Store dashboard.
 
 ## Single purpose
 
-Let the user save their own proxy servers and switch Chrome's proxy between them from the toolbar popup, including proxy authentication, bypass rules and a connection check before saving.
+Let the user save their own proxy servers and switch Chrome's proxy between them from the toolbar popup, including proxy authentication, bypass rules and connection checks.
 
 ## proxy
 
@@ -12,7 +12,7 @@ Applies the proxy the user connects to through `chrome.proxy.settings`, using th
 
 ## storage
 
-Keeps the proxy list (name, protocol, host, port, optional username and password, bypass rules and icon), the selected proxy, the on/off state, the last proxy error, the unsaved form draft and the rendered toolbar icons in `chrome.storage.local`. A temporary diagnostic recovery journal contains routing configurations without credentials. Observed connection state, an SHA-256 routing fingerprint, exit IP and latency are kept in `chrome.storage.session`. Nothing is synced between devices or sent to the developer.
+Keeps the proxy list (name, protocol, host, port, optional username and password, bypass rules and icon), the selected proxy, the on/off state, the unsaved form draft and the rendered toolbar icons in `chrome.storage.local`. A temporary diagnostic recovery journal contains routing configurations without credentials. Observed connection state and an SHA-256 routing fingerprint are kept in `chrome.storage.session`. Nothing is synced between devices or sent to the developer.
 
 ## alarms
 
@@ -33,14 +33,14 @@ disabled until the user re-enables them in Chrome.
 ## webRequest
 
 Answers proxy authentication challenges and forgets per-request attempts on
-completion/failure. Observes proxy-specific network error codes to invalidate an
-unverified connection and request another check, without reading page content,
-request headers or bodies. Destination-specific failures are not treated as proof
-that every route is broken.
+completion/failure. Observes proxy-specific network error codes to run the next
+background check sooner, and completed HTTPS page loads to confirm that the proxy
+works. Only the fact of completion is used: page content, request headers and
+bodies are not read, and addresses are not stored or sent anywhere.
 
 ## webRequestAuthProvider
 
-Required in Manifest V3 to answer `onAuthRequired` asynchronously. The extension answers only when `details.isProxy` is true and the challenging host and port match the connected proxy or the proxy being tested, supplying the username and password the user saved for it. Every other challenge, including website logins, is left to Chrome. If the proxy rejects the saved credentials, the extension stops retrying and shows the error instead of looping.
+Required in Manifest V3 to answer `onAuthRequired` asynchronously. The extension answers only when `details.isProxy` is true and the challenging host and port match a proxy saved by the user or the proxy being tested, supplying the username and password the user saved for it. Every other challenge, including website logins, is left to Chrome. If the proxy rejects the saved credentials, the request is cancelled instead of looping.
 
 ## Host permission: `<all_urls>`
 
@@ -48,14 +48,14 @@ Chrome only delivers proxy authentication challenges for URLs the extension has 
 
 ## Network requests
 
-The extension checks connectivity when a proxy is enabled, when the service
-worker starts, every minute while enabled, after certain proxy errors, and when
-the user requests a recheck. These checks use the actual fixed proxy settings and
-exclude endpoints covered by bypass rules. The response proves connectivity and
-reports exit IP/latency. The old Google credential-primer request has been removed;
-the health check also triggers authentication when needed.
+The extension checks connectivity when a proxy is enabled, after browser
+restarts, every minute while enabled, and after proxy errors. Failed checks are
+retried in the background. These checks use the actual fixed proxy settings and
+exclude endpoints covered by bypass rules. Any HTTPS response proves
+connectivity; its content is ignored. The health check also triggers
+authentication when needed.
 
-When the user starts a proxy check (the Test button, or Save for a proxy that has not passed a check yet), the request goes through the proxy being tested to these services, and the first one that answers is used to show the exit IP address, country and latency:
+When the user presses the Test button, the request goes through the proxy being tested to these services, and the first one that answers is used to show the exit IP address, country and latency:
 
 - `https://one.one.one.one/cdn-cgi/trace` (Cloudflare)
 - `https://checkip.amazonaws.com/` (Amazon Web Services)

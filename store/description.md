@@ -36,8 +36,8 @@ Bring your own proxies. Proxy Manager does not sell or include proxy servers. It
 • Paste a proxy in any common format and the form fills itself: host:port, host:port:user:pass, user:pass@host:port or socks5://user:pass@host:port.
 
 ✅ Built-in proxy checker
-• Test a proxy before you save it. Proxy Manager opens a test connection through it and shows the exit IP address, country and latency.
-• Saving runs the check automatically, so a dead proxy or a wrong password never ends up in your list. You can still save anyway when you know better.
+• Test a proxy whenever you want. Proxy Manager opens a test connection through it and shows the exit IP address, country and latency.
+• Once a proxy is on, it is checked quietly in the background. Short network hiccups are retried without bothering you.
 • Clear messages instead of cryptic error codes: rejected credentials, unreachable host, refused tunnel, timeout.
 
 🌍 Flags and icons for every proxy
@@ -52,7 +52,7 @@ Bring your own proxies. Proxy Manager does not sell or include proxy servers. It
 • Open source: the code is public, so you can check exactly what the extension does.
 • No account, no sign up, no ads, no analytics, no tracking.
 • Your proxies and passwords are stored only in the extension's local storage in your browser and are never sent to the developer.
-• Connection checks run when you enable a proxy, after browser or worker restarts, every minute while enabled, after certain proxy errors, and when you request a check. They use Cloudflare, Amazon AWS, ipinfo.io and ipify to verify connectivity and report the exit IP and latency. Proxy tests can also report the country. Credentials are sent only to the matching proxy when it requests authentication.
+• Connection checks run when you enable a proxy, after browser restarts, every minute while enabled, after proxy errors, and when you press Test. They use Cloudflare, Amazon AWS, ipinfo.io and ipify to verify connectivity. Test also reports the exit IP, country and latency. Credentials are sent only to the matching proxy when it requests authentication.
 • A half-filled form is remembered, so switching windows never loses your input.
 
 👩‍💻 Who it is for

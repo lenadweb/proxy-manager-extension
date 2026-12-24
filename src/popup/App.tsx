@@ -1,8 +1,7 @@
 import { FC } from 'react';
 import { ProxyProfile } from 'src/shared/types';
-import { ConnectionStatus as Status } from 'src/shared/connection';
+import { ConnectionStatus } from 'src/shared/connection';
 import { useConnection } from 'src/popup/hooks/useConnection';
-import ConnectionStatus from 'src/popup/components/ConnectionStatus';
 import {
     deleteProxy,
     saveProxy,
@@ -18,7 +17,7 @@ import Footer from 'src/popup/components/Footer';
 import Header from 'src/popup/components/Header';
 import ProxyForm from 'src/popup/components/ProxyForm/ProxyForm';
 import ProxyList from 'src/popup/components/ProxyList/ProxyList';
-import Notice from 'src/popup/components/Notice/Notice';
+import ConflictNotice from 'src/popup/components/ConflictNotice/ConflictNotice';
 
 const runAction = (action: Promise<void>): void => {
     action.catch(console.error);
@@ -57,15 +56,15 @@ const App: FC = () => {
                 <>
                     <Header
                         isEnabled={state.isEnabled}
-                        isConnected={connection.status === Status.Connected}
+                        isConnected={
+                            connection.status === ConnectionStatus.Connected
+                        }
                         canToggle={state.proxies.length > 0}
                         onToggle={() => runAction(toggleEnabled(state))}
                     />
-                    <Notice state={state} control={control} />
-                    <ConnectionStatus
-                        connection={connection}
-                        isEnabled={state.isEnabled}
-                    />
+                    {connection.status === ConnectionStatus.Conflict && (
+                        <ConflictNotice control={control} />
+                    )}
                     <ProxyList
                         state={state}
                         connection={connection}

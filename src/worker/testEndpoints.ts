@@ -87,3 +87,13 @@ export const TEST_ENDPOINTS: TestEndpoint[] = [
 ];
 
 export const TEST_HOSTS = TEST_ENDPOINTS.map(({ host }) => host);
+
+// Chrome delivers this proxy reply as if the site had sent it.
+export const PROXY_AUTH_REQUIRED = 407;
+
+export const PROBE_PARAM = 'pm_probe';
+
+export const isProbeUrl = (value: string): boolean => {
+    const { hostname, searchParams } = new URL(value);
+    return TEST_HOSTS.includes(hostname) && searchParams.has(PROBE_PARAM);
+};

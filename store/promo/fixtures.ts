@@ -6,6 +6,8 @@ import {
     ProxyState,
     SymbolIcon,
 } from 'src/shared/types';
+import { ConnectionStatus, getRoutingFingerprint } from 'src/shared/connection';
+import { getAppliedProxy } from 'src/shared/proxy';
 import { PopupState } from 'src/popup/popupState';
 
 type LocaleMessage = {
@@ -90,7 +92,6 @@ export const createProxyState = (connectedId: string | null): ProxyState => ({
     proxies: PROXIES,
     activeId: connectedId,
     isEnabled: connectedId !== null,
-    lastError: null,
 });
 
 const formatMessage = (
@@ -110,6 +111,17 @@ export const loadMessages = async (): Promise<LocaleMessages> => {
 
 export const disableAutofocus = (): void => {
     HTMLElement.prototype.focus = () => undefined;
+};
+
+const createConnection = async (state: ProxyState) => {
+    const proxy = getAppliedProxy(state);
+    return {
+        status: ConnectionStatus.Connected,
+        proxyId: proxy?.id ?? null,
+        fingerprint: proxy && (await getRoutingFingerprint(proxy)),
+        checkedAt: Date.now(),
+        failures: 0,
+    };
 };
 
 export const installChromeStub = ({
@@ -148,8 +160,14 @@ export const installChromeStub = ({
                     return Promise.resolve();
                 },
             },
+            session: {
+                get: async () => ({
+                    connection: await createConnection(state),
+                }),
+            },
             onChanged: noopEvent,
         },
+        runtime: { sendMessage: () => Promise.resolve() },
         proxy: {
             settings: {
                 get: () =>

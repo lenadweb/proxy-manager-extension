@@ -11,7 +11,6 @@ export enum ProxyTestFailure {
     AuthRejected = 'auth_rejected',
     SettingsLocked = 'settings_locked',
     Network = 'network',
-    Busy = 'busy',
     Cancelled = 'cancelled',
     UnsupportedRouting = 'unsupported_routing',
 }

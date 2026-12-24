@@ -1,7 +1,6 @@
 import {
     CONNECTION_KEY,
     ConnectionState,
-    ConnectionStatus,
     EMPTY_CONNECTION,
     getRoutingFingerprint,
 } from 'src/shared/connection';
@@ -10,9 +9,18 @@ import { loadState } from 'src/shared/storage';
 import { updateActionIcon } from './actionIcon';
 
 let revision = 0;
+let appliedRevision: number | null = null;
 let pending: AbortController | null = null;
 
 export const getRevision = (): number => revision;
+
+export const markRouteApplied = (): void => {
+    appliedRevision = revision;
+};
+
+// Null while Chrome may still be using a previous route.
+export const getAppliedRevision = (): number | null =>
+    appliedRevision === revision ? revision : null;
 
 export const invalidateConnection = (): void => {
     revision++;
@@ -33,17 +41,13 @@ export const publishConnection = async (
     const proxy = getAppliedProxy(await loadState());
     const connection = {
         ...EMPTY_CONNECTION,
+        ...patch,
         proxyId: proxy?.id ?? null,
         fingerprint: proxy ? await getRoutingFingerprint(proxy) : null,
-        ...patch,
     };
     if (expectedRevision !== revision) return;
     await chrome.storage.session.set({ [CONNECTION_KEY]: connection });
     if (expectedRevision !== revision) return;
-    await updateActionIcon(proxy, connection.status);
-};
-
-export const markConnectionError = async (error: string): Promise<void> => {
-    invalidateConnection();
-    await publishConnection({ status: ConnectionStatus.Error, error });
+    // A toolbar drawing problem must never look like a proxy problem.
+    await updateActionIcon(proxy, connection.status).catch(console.error);
 };

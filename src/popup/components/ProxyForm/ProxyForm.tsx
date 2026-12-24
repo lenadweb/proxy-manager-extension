@@ -1,12 +1,11 @@
 import { FC, FormEvent, useState } from 'react';
-import { ProxyTestStatus } from 'src/shared/proxyTest';
 import { ProxyIconKind, ProxyProfile } from 'src/shared/types';
 import { FormSection, FormState } from 'src/popup/popupState';
 import { getFlagUrl } from 'src/popup/components/ProxyIcon/countries';
 import AuthSection from './AuthSection';
 import BypassSection from './BypassSection';
 import ConnectionSection from './ConnectionSection';
-import FormFooter, { PendingAction } from './FormFooter';
+import FormFooter from './FormFooter';
 import FormHeader from './FormHeader';
 import { useProxyForm } from './useProxyForm';
 import { useProxyTest } from './useProxyTest';
@@ -32,52 +31,21 @@ const ProxyForm: FC<Props> = ({ form, onFormChange, onSave, onCancel }) => {
         buildProfile,
     } = useProxyForm(form, onFormChange);
     const { result: testResult, runTest } = useProxyTest(connectionSignature);
-    const [pendingAction, setPendingAction] = useState<PendingAction | null>(
-        null
-    );
+    const [isTesting, setIsTesting] = useState(false);
     const isNew = form.editingId === null;
-
-    const runPending = async (
-        action: PendingAction,
-        task: () => Promise<void>
-    ) => {
-        setPendingAction(action);
-        try {
-            await task();
-        } finally {
-            setPendingAction(null);
-        }
-    };
-
-    const saveIfWorking = async (profile: ProxyProfile) => {
-        const result = await runTest(profile);
-        if (result.status === ProxyTestStatus.Passed) onSave(profile);
-    };
 
     const handleTest = () => {
         const profile = buildProfile();
         if (!profile) return;
 
-        runPending(PendingAction.Test, async () => {
-            await runTest(profile);
-        }).catch(console.error);
+        setIsTesting(true);
+        runTest(profile)
+            .catch(console.error)
+            .finally(() => setIsTesting(false));
     };
 
     const handleSubmit = (event: FormEvent) => {
         event.preventDefault();
-        const profile = buildProfile();
-        if (!profile) return;
-
-        if (testResult?.status === ProxyTestStatus.Passed) {
-            onSave(profile);
-            return;
-        }
-        runPending(PendingAction.Save, () => saveIfWorking(profile)).catch(
-            console.error
-        );
-    };
-
-    const handleSaveAnyway = () => {
         const profile = buildProfile();
         if (profile) onSave(profile);
     };
@@ -125,10 +93,9 @@ const ProxyForm: FC<Props> = ({ form, onFormChange, onSave, onCancel }) => {
             </div>
 
             <FormFooter
-                pendingAction={pendingAction}
+                isTesting={isTesting}
                 testResult={testResult}
                 onTest={handleTest}
-                onSaveAnyway={handleSaveAnyway}
                 canSuggestCountry={canSuggestCountry}
                 onUseCountry={applyCountryIcon}
             />
